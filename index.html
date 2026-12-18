@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="SkyCast — search any city and see live weather conditions, hourly and 5-day forecasts." />
+  <title>SkyCast · Weather</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%E2%9B%85%3C/text%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body data-theme="clear-day">
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-icon" aria-hidden="true">&#127780;&#65039;</span>
+        <div>
+          <h1>SkyCast</h1>
+          <p class="tagline">Current conditions anywhere</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button id="geoBtn" class="btn btn-ghost" type="button" title="Use my current location">
+          <span aria-hidden="true">&#128205;</span>
+          <span class="geo-label">My location</span>
+        </button>
+        <div class="unit-toggle" role="group" aria-label="Units">
+          <button type="button" class="unit-btn active" data-unit="c" aria-pressed="true">°C</button>
+          <button type="button" class="unit-btn" data-unit="f" aria-pressed="false">°F</button>
+        </div>
+      </div>
+    </header>
+
+    <section class="search-section" aria-label="Location search">
+      <form id="searchForm" class="search-form" role="search" autocomplete="off" novalidate>
+        <div id="searchBox" class="search-box">
+          <span class="search-icon" aria-hidden="true">&#128269;</span>
+          <input
+            id="searchInput"
+            class="search-input"
+            type="text"
+            placeholder="Search any city or town…"
+            aria-label="Search for a city"
+            role="combobox"
+            aria-autocomplete="list"
+            aria-expanded="false"
+            aria-controls="suggestions"
+            spellcheck="false"
+          />
+          <button type="submit" class="btn btn-primary search-submit">Search</button>
+          <ul id="suggestions" class="suggestions" role="listbox" aria-label="Location suggestions" hidden></ul>
+        </div>
+      </form>
+      <div id="recentRow" class="recent-row" hidden>
+        <span class="recent-label">Recent</span>
+        <div id="recentChips" class="recent-chips"></div>
+      </div>
+    </section>
+
+    <div id="statusBar" class="status-bar" role="status" aria-live="polite" hidden></div>
+
+    <div id="errorBanner" class="error-banner" role="alert" hidden>
+      <span class="error-icon" aria-hidden="true">&#9888;&#65039;</span>
+      <p id="errorText" class="error-text"></p>
+      <button id="retryBtn" class="btn btn-ghost btn-small" type="button">Try again</button>
+    </div>
+
+    <div id="loader" class="loader" hidden>
+      <div class="spinner" aria-hidden="true"></div>
+      <p id="loaderText">Fetching the latest weather…</p>
+    </div>
+
+    <main id="weather" class="weather" hidden>
+      <section class="card hero" aria-labelledby="placeName">
+        <div class="hero-info">
+          <div class="place-row">
+            <h2 id="placeName" class="place-name">—</h2>
+            <span id="placeFlag" class="place-flag" aria-hidden="true"></span>
+          </div>
+          <p id="placeMeta" class="place-meta"></p>
+
+          <div class="hero-temp-row">
+            <span id="heroTemp" class="hero-temp">—</span>
+            <div class="hero-condition-wrap">
+              <p id="heroCondition" class="hero-condition">—</p>
+              <p id="heroFeels" class="hero-feels">—</p>
+            </div>
+          </div>
+
+          <p id="heroSummary" class="hero-summary"></p>
+        </div>
+
+        <div class="hero-visual">
+          <div id="heroIcon" class="hero-icon" aria-hidden="true">&#9728;&#65039;</div>
+          <p id="heroUpdated" class="hero-updated"></p>
+        </div>
+      </section>
+
+      <section class="card details" aria-label="Current conditions details">
+        <h3 class="section-title">Current conditions</h3>
+        <div class="details-grid">
+          <div class="detail">
+            <span class="detail-label">Feels like</span>
+            <span class="detail-value" id="dFeels">—</span>
+          </div>
+          <div class="detail">
+            <span class="detail-label">Humidity</span>
+            <span class="detail-value" id="dHumidity">—</span>
+          </div>
+          <div class="detail">
+            <span class="detail-label">Wind</span>
+            <span class="detail-value" id="dWind">—</span>
+            <span class="detail-sub" id="dWindDir"></span>
+          </div>
+          <div class="detail">
+            <span class="detail-label">Wind gusts</span>
+            <span class="detail-value" id="dGusts">—</span>
+          </div>
+          <div class="detail">
+            <span class="detail-label">Precipitation</span>
+            <span class="detail-value" id="dPrecip">—</span>
+          </div>
+          <div class="detail">
+            <span class="detail-label">Cloud cover</span>
+            <span class="detail-value" id="dCloud">—</span>
+          </div>
+          <div class="detail">
+            <span class="detail-label">Pressure</span>
+            <span class="detail-value" id="dPressure">—</span>
+          </div>
+          <div class="detail">
+            <span class="detail-label">UV index (max)</span>
+            <span class="detail-value" id="dUv">—</span>
+            <span class="detail-sub" id="dUvNote"></span>
+          </div>
+        </div>
+      </section>
+
+      <section class="card hourly-card" aria-label="Hourly forecast">
+        <div class="section-head">
+          <h3 class="section-title">Next 24 hours</h3>
+          <span class="section-sub">Local time</span>
+        </div>
+        <div id="hourlyList" class="hourly-list"></div>
+      </section>
+
+      <section class="card daily-card" aria-label="5 day forecast">
+        <div class="section-head">
+          <h3 class="section-title">5-day forecast</h3>
+          <span class="section-sub">Low / High</span>
+        </div>
+        <div id="dailyList" class="daily-list"></div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <p>
+        Weather data by
+        <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>
+        · Free, no API key required
+      </p>
+    </footer>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
